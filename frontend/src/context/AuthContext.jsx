@@ -141,6 +141,28 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Search farmer by mobile (Employee only)
+  const searchFarmer = async (searchMobile) => {
+    try {
+      const config = { headers: { Authorization: `Bearer ${token}` } };
+      const res = await axios.get(`${API_URL}/user/farmer/${searchMobile}`, config);
+      return { success: true, farmer: res.data.farmer };
+    } catch (error) {
+      return { success: false, message: error.response?.data?.message || 'Farmer not found.' };
+    }
+  };
+
+  // Fix farmer account (Employee only)
+  const fixFarmerAccount = async (id, updateData) => {
+    try {
+      const config = { headers: { Authorization: `Bearer ${token}` } };
+      const res = await axios.put(`${API_URL}/user/farmer/${id}/fix`, updateData, config);
+      return { success: true, message: res.data.message };
+    } catch (error) {
+      return { success: false, message: error.response?.data?.message || 'Update failed.' };
+    }
+  };
+
   // Logout handler
   const logout = () => {
     setUser(null);
@@ -151,7 +173,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, forgotPassword, resetPassword, updateProfile, logout, language, setLanguage }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, forgotPassword, resetPassword, updateProfile, searchFarmer, fixFarmerAccount, logout, language, setLanguage }}>
       {children}
     </AuthContext.Provider>
   );

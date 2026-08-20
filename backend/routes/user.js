@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
-const { protect } = require('../middleware/auth');
+const { protect, employeeOnly } = require('../middleware/auth');
 
 // @desc    Update user profile (Mobile number and/or Password)
 // @route   PUT /api/user/update-profile
@@ -80,6 +80,71 @@ router.put('/update-profile', protect, async (req, res) => {
   } catch (error) {
     console.error('Update Profile Error:', error.message);
     return res.status(500).json({ success: false, message: error.message || 'Server error' });
+  }
+});
+
+// @desc    Get farmer by mobile number (Employee only)
+// @route   GET /api/user/farmer/:mobile
+// @access  Private/Employee
+router.get('/farmer/:mobile', protect, employeeOnly, async (req, res) => {
+  try {
+    const farmer = await User.findOne({ mobile: req.params.mobile, role: 'farmer' }).select('-password');
+    if (!farmer) {
+      return res.status(404).json({ success: false, message: 'Farmer not found with this mobile number' });
+    }
+    return res.json({ success: true, farmer });
+  } catch (error) {
+    console.error('Search Farmer Error:', error.message);
+    return res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+// @desc    Fix/Update farmer account (Employee only)
+// @route   PUT /api/user/farmer/:id/fix
+// @access  Private/Employee
+router.put('/farmer/:id/fix', protect, employeeOnly, async (req, res) => {
+  const { mobile, newPassword } = req.body;
+  
+  try {
+    const farmer = await User.findOne({ _id: req.params.id, role: 'farmer' });
+    if (!farmer) {
+      return res.status(404).json({ success: false, message: 'Farmer not found' });
+    }
+
+    let updated = false;
+
+    // Update Mobile
+    if (mobile && mobile !== farmer.mobile) {
+      if (!/^01\d{9}$/.test(mobile)) {
+        return res.status(400).json({ success: false, message: 'Mobile must be an 11-digit Bangladeshi number starting with 01' });
+      }
+      const mobileExists = await User.findOne({ mobile });
+      if (mobileExists) {
+        return res.status(400).json({ success: false, message: 'Mobile number is already registered' });
+      }
+      farmer.mobile = mobile;
+      updated = true;
+    }
+
+    // Update Password (bypass current password check)
+    if (newPassword) {
+      if (newPassword.length < 6) {
+        return res.status(400).json({ success: false, message: 'New password must be at least 6 characters' });
+      }
+      farmer.password = newPassword;
+      updated = true;
+    }
+
+    if (!updated) {
+      return res.status(400).json({ success: false, message: 'No changes provided' });
+    }
+
+    await farmer.save();
+    return res.json({ success: true, message: 'Farmer account updated successfully!' });
+
+  } catch (error) {
+    console.error('Fix Farmer Error:', error.message);
+    return res.status(500).json({ success: false, message: 'Server error' });
   }
 });
 

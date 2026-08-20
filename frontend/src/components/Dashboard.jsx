@@ -12,12 +12,14 @@ import {
   CheckCircle, 
   AlertCircle, 
   Egg, 
-  UserCheck 
+  UserCheck,
+  Search,
+  Settings
 } from 'lucide-react';
 
 const Dashboard = () => {
-  const { user, logout, updateProfile, language } = useContext(AuthContext);
-  const [activeTab, setActiveTab] = useState('farming'); // 'farming', 'profile', 'employee'
+  const { user, logout, updateProfile, searchFarmer, fixFarmerAccount, language } = useContext(AuthContext);
+  const [activeTab, setActiveTab] = useState(user?.role === 'employee' ? 'search' : 'farming'); // 'farming', 'profile', 'employee', 'search'
 
   // Profile Form States
   const [mobile, setMobile] = useState(user?.mobile || '');
@@ -39,6 +41,14 @@ const Dashboard = () => {
     logoutBtn: language === 'bn' ? 'বাহির হন' : 'Log Out',
     roleEmployee: language === 'bn' ? '💼 কর্মচারী / Employee' : '💼 Employee',
     roleFarmer: language === 'bn' ? '🧑‍🌾 খামারী / Farmer' : '🧑‍🌾 Farmer',
+    
+    // Search tab translations
+    tabSearch: language === 'bn' ? 'কৃষক অনুসন্ধান ও সহায়তা' : 'Farmer Support & Search',
+    searchTitle: language === 'bn' ? 'কৃষক অনুসন্ধান' : 'Search Farmers',
+    searchSubtitle: language === 'bn' ? 'কৃষকের মোবাইল নম্বর দিয়ে খুঁজুন' : 'Find farmer by mobile number',
+    searchBtn: language === 'bn' ? 'খুঁজুন' : 'Search',
+    fixBtn: language === 'bn' ? 'আপডেট করুন' : 'Update Account',
+    farmerFound: language === 'bn' ? 'কৃষক পাওয়া গেছে' : 'Farmer Found',
     
     // Farming tab translations
     farmingTitle: language === 'bn' ? 'মুরগি খামার পরিস্থিতি ও তথ্য' : 'Poultry Farm Status & Logs',
@@ -148,6 +158,63 @@ const Dashboard = () => {
     }
   };
 
+  // Farmer Search & Fix States
+  const [searchMobile, setSearchMobile] = useState('');
+  const [foundFarmer, setFoundFarmer] = useState(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchMsg, setSearchMsg] = useState({ type: '', text: '' });
+  
+  const [fixMobile, setFixMobile] = useState('');
+  const [fixPassword, setFixPassword] = useState('');
+  const [fixLoading, setFixLoading] = useState(false);
+
+  const handleSearchFarmer = async (e) => {
+    e.preventDefault();
+    if (!searchMobile) return;
+    setSearchLoading(true);
+    setSearchMsg({ type: '', text: '' });
+    setFoundFarmer(null);
+    
+    const result = await searchFarmer(searchMobile);
+    setSearchLoading(false);
+    
+    if (result.success) {
+      setFoundFarmer(result.farmer);
+      setFixMobile(result.farmer.mobile);
+      setFixPassword('');
+    } else {
+      setSearchMsg({ type: 'error', text: result.message });
+    }
+  };
+
+  const handleFixFarmer = async (e) => {
+    e.preventDefault();
+    if (!foundFarmer) return;
+    setFixLoading(true);
+    setSearchMsg({ type: '', text: '' });
+    
+    const updateData = {};
+    if (fixMobile && fixMobile !== foundFarmer.mobile) updateData.mobile = fixMobile;
+    if (fixPassword) updateData.newPassword = fixPassword;
+    
+    if (Object.keys(updateData).length === 0) {
+      setFixLoading(false);
+      setSearchMsg({ type: 'error', text: t.errNoChange });
+      return;
+    }
+    
+    const result = await fixFarmerAccount(foundFarmer._id, updateData);
+    setFixLoading(false);
+    
+    if (result.success) {
+      setSearchMsg({ type: 'success', text: result.message });
+      setFoundFarmer({ ...foundFarmer, mobile: fixMobile || foundFarmer.mobile });
+      setFixPassword('');
+    } else {
+      setSearchMsg({ type: 'error', text: result.message });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans w-full">
       
@@ -216,18 +283,20 @@ const Dashboard = () => {
           </div>
 
           <nav className="grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-1">
-            {/* Farming predictions placeholder */}
-            <button
-              onClick={() => setActiveTab('farming')}
-              className={`w-full p-4 rounded-xl font-bold text-left flex items-center gap-3 transition-all ${
-                activeTab === 'farming'
-                  ? 'bg-farm-green text-white shadow-md shadow-emerald-700/10'
-                  : 'bg-white hover:bg-slate-100/80 text-slate-700'
-              }`}
-            >
-              <Egg className="w-5 h-5 shrink-0" />
-              <span className="text-sm font-extrabold">{t.tabFarming}</span>
-            </button>
+            {/* Farming predictions placeholder (Hidden for employees) */}
+            {user?.role !== 'employee' && (
+              <button
+                onClick={() => setActiveTab('farming')}
+                className={`w-full p-4 rounded-xl font-bold text-left flex items-center gap-3 transition-all ${
+                  activeTab === 'farming'
+                    ? 'bg-farm-green text-white shadow-md shadow-emerald-700/10'
+                    : 'bg-white hover:bg-slate-100/80 text-slate-700'
+                }`}
+              >
+                <Egg className="w-5 h-5 shrink-0" />
+                <span className="text-sm font-extrabold">{t.tabFarming}</span>
+              </button>
+            )}
 
             {/* User profile tab */}
             <button
@@ -242,19 +311,32 @@ const Dashboard = () => {
               <span className="text-sm font-extrabold">{t.tabProfile}</span>
             </button>
 
-            {/* Employee operations tab */}
+            {/* Employee operations tabs */}
             {user?.role === 'employee' && (
-              <button
-                onClick={() => setActiveTab('employee')}
-                className={`w-full p-4 rounded-xl font-bold text-left flex items-center gap-3 transition-all col-span-2 md:col-span-1 ${
-                  activeTab === 'employee'
-                    ? 'bg-farm-warm text-white shadow-md shadow-amber-700/10'
-                    : 'bg-white hover:bg-slate-100/80 text-slate-700'
-                }`}
-              >
-                <UserPlus className="w-5 h-5 shrink-0" />
-                <span className="text-sm font-extrabold">{t.tabEmployee}</span>
-              </button>
+              <>
+                <button
+                  onClick={() => setActiveTab('search')}
+                  className={`w-full p-4 rounded-xl font-bold text-left flex items-center gap-3 transition-all col-span-2 md:col-span-1 ${
+                    activeTab === 'search'
+                      ? 'bg-indigo-500 text-white shadow-md shadow-indigo-700/10'
+                      : 'bg-white hover:bg-slate-100/80 text-slate-700'
+                  }`}
+                >
+                  <Search className="w-5 h-5 shrink-0" />
+                  <span className="text-sm font-extrabold">{t.tabSearch}</span>
+                </button>
+                <button
+                  onClick={() => setActiveTab('employee')}
+                  className={`w-full p-4 rounded-xl font-bold text-left flex items-center gap-3 transition-all col-span-2 md:col-span-1 ${
+                    activeTab === 'employee'
+                      ? 'bg-farm-warm text-white shadow-md shadow-amber-700/10'
+                      : 'bg-white hover:bg-slate-100/80 text-slate-700'
+                  }`}
+                >
+                  <UserPlus className="w-5 h-5 shrink-0" />
+                  <span className="text-sm font-extrabold">{t.tabEmployee}</span>
+                </button>
+              </>
             )}
           </nav>
         </div>
@@ -462,6 +544,101 @@ const Dashboard = () => {
           {activeTab === 'employee' && user?.role === 'employee' && (
             <div className="bg-white rounded-3xl p-1 border border-slate-100 shadow-sm overflow-hidden w-full">
               <RegisterPage />
+            </div>
+          )}
+
+          {/* TAB 4: Search and Fix Farmer Accounts */}
+          {activeTab === 'search' && user?.role === 'employee' && (
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-6">
+              <div className="border-b border-slate-100 pb-4">
+                <h3 className="text-xl font-black text-slate-800">{t.searchTitle}</h3>
+                <p className="text-xs font-bold text-slate-500">{t.searchSubtitle}</p>
+              </div>
+
+              <form onSubmit={handleSearchFarmer} className="flex gap-2">
+                <div className="relative flex-1">
+                  <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400 font-bold select-none text-base">
+                    +৮৮
+                  </span>
+                  <input
+                    type="tel"
+                    value={searchMobile}
+                    onChange={(e) => setSearchMobile(e.target.value.replace(/\D/g, '').slice(0, 11))}
+                    placeholder="01712345678"
+                    className="w-full pl-12 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-0 focus:outline-none font-bold text-base transition-colors"
+                    required
+                    disabled={searchLoading}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={searchLoading}
+                  className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center gap-1.5"
+                >
+                  {searchLoading ? (
+                    <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  ) : (
+                    <>
+                      <Search className="w-4 h-4" />
+                      <span className="hidden sm:inline">{t.searchBtn}</span>
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {searchMsg.text && (
+                <div className={`flex items-start gap-2.5 p-3.5 text-sm font-bold rounded-xl border-l-4 ${
+                  searchMsg.type === 'error' 
+                    ? 'text-red-750 bg-red-50 border-red-500' 
+                    : 'text-emerald-750 bg-emerald-50 border-farm-green'
+                }`}>
+                  {searchMsg.type === 'error' ? <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" /> : <CheckCircle className="w-5 h-5 shrink-0 mt-0.5" />}
+                  <div className="whitespace-pre-line leading-relaxed">{searchMsg.text}</div>
+                </div>
+              )}
+
+              {foundFarmer && (
+                <div className="mt-6 p-5 border-2 border-indigo-50 rounded-2xl bg-indigo-50/30">
+                  <h4 className="text-sm font-black text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+                    <UserCheck className="w-5 h-5 text-indigo-500" />
+                    {t.farmerFound}: {foundFarmer.name}
+                  </h4>
+                  <form onSubmit={handleFixFarmer} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-650 mb-1 flex items-center gap-1">
+                        <Smartphone className="w-3 h-3 text-indigo-500" /> {t.mobileLabel}
+                      </label>
+                      <input
+                        type="tel"
+                        value={fixMobile}
+                        onChange={(e) => setFixMobile(e.target.value.replace(/\D/g, '').slice(0, 11))}
+                        className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-0 focus:outline-none font-bold text-sm"
+                        disabled={fixLoading}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-650 mb-1 flex items-center gap-1">
+                        <Settings className="w-3 h-3 text-indigo-500" /> Override Password (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={fixPassword}
+                        onChange={(e) => setFixPassword(e.target.value)}
+                        placeholder="Leave blank to keep current password"
+                        className="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-0 focus:outline-none text-sm"
+                        disabled={fixLoading}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={fixLoading}
+                      className="w-full sm:w-auto px-6 py-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-extrabold text-sm rounded-xl transition-all flex items-center justify-center gap-1.5 mt-2"
+                    >
+                      {fixLoading ? 'Updating...' : t.fixBtn}
+                    </button>
+                  </form>
+                </div>
+              )}
             </div>
           )}
 

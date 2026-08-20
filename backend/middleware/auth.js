@@ -34,4 +34,12 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+const employeeOnly = (req, res, next) => {
+  if (req.user && req.user.role === 'employee') {
+    next();
+  } else {
+    return res.status(403).json({ success: false, message: 'Not authorized as an employee' });
+  }
+};
+
+module.exports = { protect, employeeOnly };
