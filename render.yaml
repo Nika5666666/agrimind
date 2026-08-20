@@ -11,6 +11,8 @@ services:
       - key: PORT
         value: 10000
       - key: MONGO_URI
-        sync: false
+        value: mongodb+srv://mortuzasinawath55_db_user:Agrimind2026@cluster0.ugx2r4c.mongodb.net/agrimind?retryWrites=true&w=majority
       - key: JWT_SECRET
-        sync: false
+        value: super_secret_agrimind_key_123!@#
+      - key: EMPLOYEE_ACCESS_CODE
+        value: agrimind_staff_2026
