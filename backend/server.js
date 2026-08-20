@@ -58,9 +58,20 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 
 const server = app.listen(PORT, () => {
-  console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+  const reset = "\x1b[0m";
+  const cyan = "\x1b[36m";
+  const green = "\x1b[32m";
+  const yellow = "\x1b[33m";
+  const magenta = "\x1b[35m";
+  
+  console.log(`\n${cyan}    ___ളളള___    ${green}=========================================${reset}`);
+  console.log(`${cyan}   /        \\   ${green}      A G R I M I N D   A P I       ${reset}`);
+  console.log(`${cyan}  |  ^    ^  |  ${green}=========================================${reset}`);
+  console.log(`${cyan}  |  \\____/  |  ${yellow}  Status: ${green}Online 🚀${reset}`);
+  console.log(`${cyan}   \\________/   ${yellow}  Mode:   ${magenta}${process.env.NODE_ENV || 'development'}${reset}`);
+  console.log(`${cyan}                ${yellow}  Port:   ${magenta}${PORT}${reset}`);
+  console.log(`\n${reset}`);
 });
-
 process.on('unhandledRejection', (err, promise) => {
   console.log(`Unhandled Rejection: ${err.message}`);
   server.close(() => process.exit(1));

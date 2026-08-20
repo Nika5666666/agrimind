@@ -65,10 +65,10 @@ const LoginPage = ({ onNavigateToRegister }) => {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col md:flex-row bg-gradient-to-br from-slate-50 via-emerald-50/20 to-amber-50/20 relative">
+    <div className="min-h-screen w-full flex flex-col md:flex-row bg-gradient-to-br from-farm-neonTeal via-farm-green to-farm-deepBlue bg-[length:200%_200%] animate-gradient-x relative overflow-hidden">
       
       {/* Global Language Selector (floating in top right for all screens) */}
-      <div className="absolute top-4 right-4 z-40 flex items-center bg-white/95 p-1 rounded-2xl border border-slate-200/80 shadow-md backdrop-blur-sm">
+      <div className="absolute top-4 right-4 z-40 flex items-center glass-panel p-1 rounded-2xl">
         <button
           onClick={() => setLanguage('bn')}
           className={`px-4 py-2 rounded-xl text-xs font-black tracking-wide transition-all ${
@@ -92,11 +92,11 @@ const LoginPage = ({ onNavigateToRegister }) => {
       </div>
 
       {/* Visual branding banner left pane */}
-      <div className="w-full md:w-1/2 bg-gradient-to-br from-farm-darkGreen to-farm-green text-white p-8 sm:p-12 md:p-16 flex flex-col justify-between items-center text-center md:text-left md:items-start relative overflow-hidden min-h-[350px] md:min-h-screen">
+      <div className="w-full md:w-1/2 text-white p-8 sm:p-12 md:p-16 flex flex-col justify-between items-center text-center md:text-left md:items-start relative overflow-hidden min-h-[350px] md:min-h-screen bg-black/10 backdrop-blur-md">
         
-        {/* Animated chicken background shapes */}
-        <div className="absolute -bottom-20 -left-20 w-80 h-80 rounded-full bg-farm-green/20 blur-3xl"></div>
-        <div className="absolute top-10 right-10 w-60 h-60 rounded-full bg-farm-warm/10 blur-2xl"></div>
+        {/* Animated background shapes */}
+        <div className="absolute -bottom-20 -left-20 w-96 h-96 rounded-full bg-farm-vividAmber/30 blur-3xl animate-float-slow"></div>
+        <div className="absolute top-10 right-10 w-80 h-80 rounded-full bg-farm-brightCoral/30 blur-3xl animate-pulse-ring"></div>
 
         {/* Top Header Logo */}
         <div className="flex items-center gap-3">
@@ -132,8 +132,8 @@ const LoginPage = ({ onNavigateToRegister }) => {
       </div>
 
       {/* Login Form pane */}
-      <div className="w-full md:w-1/2 flex items-center justify-center p-6 sm:p-12 md:p-16 bg-white min-h-[450px] md:min-h-screen">
-        <div className="w-full max-w-md space-y-8">
+      <div className="w-full md:w-1/2 flex items-center justify-center p-4 sm:p-8 md:p-12 relative z-10 min-h-[450px] md:min-h-screen">
+        <div className="w-full max-w-md space-y-8 glass-panel p-8 sm:p-10 rounded-3xl">
           
           {/* Header titles */}
           <div className="text-center md:text-left">
@@ -171,7 +171,7 @@ const LoginPage = ({ onNavigateToRegister }) => {
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 11))}
                   placeholder={t.mobilePlaceholder}
-                  className="w-full pl-12 pr-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-farm-green focus:ring-0 focus:outline-none font-bold text-lg tracking-wider placeholder-slate-350 transition-colors"
+                  className="w-full pl-12 pr-4 py-3.5 rounded-2xl border-2 border-white/50 bg-white/60 focus:bg-white focus:border-farm-neonTeal focus:ring-0 focus:outline-none font-bold text-lg tracking-wider placeholder-slate-400 transition-all shadow-sm"
                   required
                   disabled={loading}
                 />
@@ -200,7 +200,7 @@ const LoginPage = ({ onNavigateToRegister }) => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••"
-                className="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-farm-green focus:ring-0 focus:outline-none font-medium text-lg tracking-widest placeholder-slate-300 transition-colors"
+                className="w-full px-4 py-3.5 rounded-2xl border-2 border-white/50 bg-white/60 focus:bg-white focus:border-farm-neonTeal focus:ring-0 focus:outline-none font-medium text-lg tracking-widest placeholder-slate-400 transition-all shadow-sm"
                 required
                 disabled={loading}
               />
@@ -210,7 +210,7 @@ const LoginPage = ({ onNavigateToRegister }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-4 bg-gradient-to-r from-farm-green to-farm-darkGreen hover:from-farm-darkGreen hover:to-farm-green text-white font-extrabold text-lg rounded-2xl shadow-lg shadow-emerald-700/10 hover:shadow-emerald-700/20 active:scale-98 transition-all flex justify-center items-center gap-2"
+              className="w-full py-4 bg-gradient-to-r from-farm-neonTeal to-farm-deepBlue hover:scale-[1.02] hover:shadow-xl hover:shadow-farm-neonTeal/40 text-white font-extrabold text-lg rounded-2xl active:scale-95 transition-all duration-300 flex justify-center items-center gap-2"
             >
               {loading ? (
                 <span className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin"></span>

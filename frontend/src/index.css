@@ -8,6 +8,15 @@
   }
 }
 
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/40 backdrop-blur-xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.05)];
+  }
+  .glass-panel-dark {
+    @apply bg-black/40 backdrop-blur-xl border border-white/20 shadow-[0_8px_30px_rgb(0,0,0,0.2)];
+  }
+}
+
 /* Custom visual micro-animations for accessible farmer UX */
 @keyframes float {
   0%, 100% { transform: translateY(0px) rotate(0deg); }

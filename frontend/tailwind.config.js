@@ -8,18 +8,39 @@ export default {
     extend: {
       colors: {
         farm: {
-          lightGreen: '#f0fdf4', // emerald 50
-          green: '#10b981', // emerald 500
-          darkGreen: '#047857', // emerald 700
-          lightWarm: '#fffbeb', // amber 50
-          warm: '#f59e0b', // amber 500
-          darkWarm: '#b45309', // amber 700
-          poultry: '#f97316', // orange 500
+          lightGreen: '#f0fdf4',
+          green: '#10b981',
+          darkGreen: '#047857',
+          lightWarm: '#fffbeb',
+          warm: '#f59e0b',
+          darkWarm: '#b45309',
+          poultry: '#f97316',
+          // Vibrant additions
+          neonTeal: '#2dd4bf',
+          deepBlue: '#1e3a8a',
+          vividAmber: '#fbbf24',
+          brightCoral: '#fb923c',
         }
       },
       fontFamily: {
         sans: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
       },
+      animation: {
+        'gradient-x': 'gradient-x 15s ease infinite',
+        'float-slow': 'float 6s ease-in-out infinite',
+      },
+      keyframes: {
+        'gradient-x': {
+          '0%, 100%': {
+            'background-size': '200% 200%',
+            'background-position': 'left center'
+          },
+          '50%': {
+            'background-size': '200% 200%',
+            'background-position': 'right center'
+          },
+        }
+      }
     },
   },
   plugins: [],

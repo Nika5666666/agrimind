@@ -216,10 +216,10 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans w-full">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50/40 to-amber-50/40 bg-[length:200%_200%] animate-gradient-x flex flex-col font-sans w-full">
       
       {/* Top Banner Header */}
-      <header className="bg-white border-b border-slate-100 shadow-sm sticky top-0 z-30 w-full">
+      <header className="glass-panel sticky top-0 z-30 w-full md:rounded-b-3xl">
         <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
           
           {/* Logo Brand */}
@@ -256,7 +256,7 @@ const Dashboard = () => {
             {/* Logout button */}
             <button
               onClick={logout}
-              className="p-2.5 sm:px-4 sm:py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold text-sm rounded-xl transition-all flex items-center gap-1.5"
+              className="p-2.5 sm:px-4 sm:py-2 glass-panel hover:bg-rose-50 border-rose-100 text-rose-600 font-extrabold text-sm rounded-xl hover:scale-105 hover:shadow-md hover:shadow-rose-500/10 transition-all duration-300 flex items-center gap-1.5"
               title={t.logoutBtn}
             >
               <LogOut className="w-4 h-4" />
@@ -274,8 +274,9 @@ const Dashboard = () => {
         <div className="md:col-span-1 space-y-2">
           
           {/* Dashboard Summary card */}
-          <div className="bg-slate-900 text-white rounded-2xl p-4 shadow-sm mb-4">
-            <span className="text-xs font-semibold text-emerald-450 uppercase tracking-widest block mb-1">
+          <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-5 shadow-lg shadow-slate-900/20 mb-4 relative overflow-hidden">
+            <div className="absolute -top-10 -right-10 w-32 h-32 bg-farm-neonTeal/20 rounded-full blur-2xl"></div>
+            <span className="text-xs font-semibold text-emerald-400 uppercase tracking-widest block mb-1 relative z-10">
               {t.welcome}
             </span>
             <h3 className="font-black text-lg tracking-tight truncate">{user?.name}</h3>
@@ -287,10 +288,10 @@ const Dashboard = () => {
             {user?.role !== 'employee' && (
               <button
                 onClick={() => setActiveTab('farming')}
-                className={`w-full p-4 rounded-xl font-bold text-left flex items-center gap-3 transition-all ${
+                className={`w-full p-4 rounded-2xl font-bold text-left flex items-center gap-3 transition-all duration-300 ${
                   activeTab === 'farming'
-                    ? 'bg-farm-green text-white shadow-md shadow-emerald-700/10'
-                    : 'bg-white hover:bg-slate-100/80 text-slate-700'
+                    ? 'bg-gradient-to-r from-farm-neonTeal to-farm-deepBlue text-white shadow-lg shadow-farm-neonTeal/30 scale-[1.02]'
+                    : 'glass-panel hover:bg-white/80 hover:scale-[1.01] text-slate-700'
                 }`}
               >
                 <Egg className="w-5 h-5 shrink-0" />
@@ -301,10 +302,10 @@ const Dashboard = () => {
             {/* User profile tab */}
             <button
               onClick={() => setActiveTab('profile')}
-              className={`w-full p-4 rounded-xl font-bold text-left flex items-center gap-3 transition-all ${
+              className={`w-full p-4 rounded-2xl font-bold text-left flex items-center gap-3 transition-all duration-300 ${
                 activeTab === 'profile'
-                  ? 'bg-farm-green text-white shadow-md shadow-emerald-700/10'
-                  : 'bg-white hover:bg-slate-100/80 text-slate-700'
+                  ? 'bg-gradient-to-r from-farm-green to-farm-darkGreen text-white shadow-lg shadow-emerald-500/30 scale-[1.02]'
+                  : 'glass-panel hover:bg-white/80 hover:scale-[1.01] text-slate-700'
               }`}
             >
               <User className="w-5 h-5 shrink-0" />
@@ -316,10 +317,10 @@ const Dashboard = () => {
               <>
                 <button
                   onClick={() => setActiveTab('search')}
-                  className={`w-full p-4 rounded-xl font-bold text-left flex items-center gap-3 transition-all col-span-2 md:col-span-1 ${
+                  className={`w-full p-4 rounded-2xl font-bold text-left flex items-center gap-3 transition-all duration-300 col-span-2 md:col-span-1 ${
                     activeTab === 'search'
-                      ? 'bg-indigo-500 text-white shadow-md shadow-indigo-700/10'
-                      : 'bg-white hover:bg-slate-100/80 text-slate-700'
+                      ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/30 scale-[1.02]'
+                      : 'glass-panel hover:bg-white/80 hover:scale-[1.01] text-slate-700'
                   }`}
                 >
                   <Search className="w-5 h-5 shrink-0" />
@@ -327,10 +328,10 @@ const Dashboard = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab('employee')}
-                  className={`w-full p-4 rounded-xl font-bold text-left flex items-center gap-3 transition-all col-span-2 md:col-span-1 ${
+                  className={`w-full p-4 rounded-2xl font-bold text-left flex items-center gap-3 transition-all duration-300 col-span-2 md:col-span-1 ${
                     activeTab === 'employee'
-                      ? 'bg-farm-warm text-white shadow-md shadow-amber-700/10'
-                      : 'bg-white hover:bg-slate-100/80 text-slate-700'
+                      ? 'bg-gradient-to-r from-farm-vividAmber to-farm-brightCoral text-white shadow-lg shadow-amber-500/30 scale-[1.02]'
+                      : 'glass-panel hover:bg-white/80 hover:scale-[1.01] text-slate-700'
                   }`}
                 >
                   <UserPlus className="w-5 h-5 shrink-0" />
@@ -346,7 +347,7 @@ const Dashboard = () => {
           
           {/* TAB 1: Farming predictions placeholder */}
           {activeTab === 'farming' && (
-            <div className="bg-white rounded-3xl p-6 sm:p-10 md:p-12 border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center space-y-6 min-h-[400px]">
+            <div className="glass-panel rounded-3xl p-6 sm:p-10 md:p-12 shadow-md flex flex-col items-center justify-center text-center space-y-6 min-h-[400px]">
               
               {/* Animated Giant Chicken Indicator */}
               <div className="relative">
@@ -395,7 +396,7 @@ const Dashboard = () => {
 
           {/* TAB 2: User profile management section */}
           {activeTab === 'profile' && (
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-6">
+            <div className="glass-panel rounded-3xl p-6 sm:p-8 shadow-md space-y-6">
               
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-xl font-black text-slate-800">{t.profileTitle}</h3>
@@ -542,14 +543,14 @@ const Dashboard = () => {
 
           {/* TAB 3: Employee registers farmer page */}
           {activeTab === 'employee' && user?.role === 'employee' && (
-            <div className="bg-white rounded-3xl p-1 border border-slate-100 shadow-sm overflow-hidden w-full">
+            <div className="glass-panel rounded-3xl p-1 shadow-md overflow-hidden w-full">
               <RegisterPage />
             </div>
           )}
 
           {/* TAB 4: Search and Fix Farmer Accounts */}
           {activeTab === 'search' && user?.role === 'employee' && (
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-6">
+            <div className="glass-panel rounded-3xl p-6 sm:p-8 shadow-md space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-xl font-black text-slate-800">{t.searchTitle}</h3>
                 <p className="text-xs font-bold text-slate-500">{t.searchSubtitle}</p>
@@ -598,7 +599,7 @@ const Dashboard = () => {
               )}
 
               {foundFarmer && (
-                <div className="mt-6 p-5 border-2 border-indigo-50 rounded-2xl bg-indigo-50/30">
+                <div className="mt-6 p-5 border-2 border-indigo-100 rounded-2xl bg-indigo-50/50 backdrop-blur-sm">
                   <h4 className="text-sm font-black text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-1.5">
                     <UserCheck className="w-5 h-5 text-indigo-500" />
                     {t.farmerFound}: {foundFarmer.name}
